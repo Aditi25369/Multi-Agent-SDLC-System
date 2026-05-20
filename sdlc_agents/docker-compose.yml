@@ -1,0 +1,66 @@
+services:
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: sdlc_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sdlc_agents}
+      POSTGRES_USER: ${POSTGRES_USER:-sdlc_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sdlc_secret}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sdlc_user} -d ${POSTGRES_DB:-sdlc_agents}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: sdlc_redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: sdlc_app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PYTHONPATH: /app
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-sdlc_user}:${POSTGRES_PASSWORD:-sdlc_secret}@postgres:5432/${POSTGRES_DB:-sdlc_agents}
+      REDIS_URL: redis://redis:6379/0
+      API_RELOAD: "false"
+      # Give app access to Docker socket for sandbox management
+      DOCKER_HOST: unix:///var/run/docker.sock
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./output:/app/output
+      - ./logs:/app/logs
+      - ./sandbox:/app/sandbox
+      - /var/run/docker.sock:/var/run/docker.sock  # Docker-in-Docker
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:

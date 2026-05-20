@@ -1,0 +1,2054 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDLC Agent System</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+  <style>
+    :root {
+      --bg: #080b12;
+      --surface: #0e1420;
+      --surface2: #141b2d;
+      --border: #1e2d4a;
+      --accent: #00e5ff;
+      --accent2: #7c3aed;
+      --accent3: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --text: #e2e8f0;
+      --text2: #7b8db0;
+      --font: 'Syne', sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+      --glow: 0 0 30px rgba(0, 229, 255, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(80px);
+      pointer-events: none;
+      z-index: 0;
+      animation: orbFloat 8s ease-in-out infinite;
+    }
+
+    .orb1 {
+      width: 500px;
+      height: 500px;
+      background: rgba(124, 58, 237, 0.12);
+      top: -200px;
+      right: -100px;
+    }
+
+    .orb2 {
+      width: 400px;
+      height: 400px;
+      background: rgba(0, 229, 255, 0.08);
+      bottom: -100px;
+      left: -100px;
+      animation-delay: -4s;
+    }
+
+    @keyframes orbFloat {
+
+      0%,
+      100% {
+        transform: translate(0, 0) scale(1)
+      }
+
+      50% {
+        transform: translate(20px, 30px) scale(1.05)
+      }
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      padding: 32px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 40px;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: var(--glow);
+      animation: pulse 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 20px rgba(0, 229, 255, 0.2)
+      }
+
+      50% {
+        box-shadow: 0 0 40px rgba(0, 229, 255, 0.4)
+      }
+    }
+
+    .logo-text h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-text p {
+      font-size: 12px;
+      color: var(--text2);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text2);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media(max-width:900px) {
+      .layout {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      animation: fadeUp .5s ease both;
+    }
+
+    .card:nth-child(2) {
+      animation-delay: .1s
+    }
+
+    .card:nth-child(3) {
+      animation-delay: .2s
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text2);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      width: 3px;
+      height: 14px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--text2);
+      font-family: var(--mono);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 12px 14px;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      resize: vertical;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(0, 229, 255, 0.1);
+    }
+
+    textarea {
+      min-height: 160px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: var(--font);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: .03em;
+      transition: opacity .2s, transform .1s, box-shadow .2s;
+    }
+
+    .btn:hover {
+      box-shadow: 0 8px 30px rgba(124, 58, 237, 0.4);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .pipeline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .phase {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      transition: border-color .3s, background .3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .phase.running {
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.05);
+    }
+
+    .phase.completed,
+    .phase.approved {
+      border-color: var(--accent3);
+      background: rgba(16, 185, 129, 0.05);
+    }
+
+    .phase.failed,
+    .phase.rejected {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.05);
+    }
+
+    .phase.awaiting_approval {
+      border-color: var(--warn);
+      background: rgba(245, 158, 11, 0.05);
+    }
+
+    .phase.running::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.06), transparent);
+      transform: translateX(-100%);
+      animation: scan 1.5s linear infinite;
+    }
+
+    @keyframes scan {
+      to {
+        transform: translateX(100%)
+      }
+    }
+
+    .phase-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text2);
+      transition: all .3s;
+      flex-shrink: 0;
+    }
+
+    .phase.running .phase-num {
+      background: rgba(0, 229, 255, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .phase.completed .phase-num,
+    .phase.approved .phase-num {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: var(--accent3);
+      color: var(--accent3);
+    }
+
+    .phase.failed .phase-num,
+    .phase.rejected .phase-num {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .phase.awaiting_approval .phase-num {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .phase-info {
+      min-width: 0;
+    }
+
+    .phase-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .phase-sub {
+      font-size: 11px;
+      color: var(--text2);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .phase-badge {
+      font-size: 10px;
+      font-family: var(--mono);
+      padding: 3px 8px;
+      border-radius: 20px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text2);
+    }
+
+    .phase.running .phase-badge {
+      background: rgba(0, 229, 255, 0.1);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .phase.completed .phase-badge,
+    .phase.approved .phase-badge {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--accent3);
+      color: var(--accent3);
+    }
+
+    .phase.failed .phase-badge,
+    .phase.rejected .phase-badge {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .phase.awaiting_approval .phase-badge {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .terminal {
+      background: #060810;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      height: 220px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .terminal::-webkit-scrollbar {
+      width: 4px
+    }
+
+    .terminal::-webkit-scrollbar-track {
+      background: transparent
+    }
+
+    .terminal::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 2px
+    }
+
+    .log-line {
+      padding: 1px 0
+    }
+
+    .log-line .ts {
+      color: #374151;
+      margin-right: 8px
+    }
+
+    .log-line .src {
+      color: var(--accent2);
+      margin-right: 6px
+    }
+
+    .log-line .msg {
+      color: var(--text)
+    }
+
+    .log-line.success .msg {
+      color: var(--accent3)
+    }
+
+    .log-line.error .msg {
+      color: var(--danger)
+    }
+
+    .log-line.info .msg {
+      color: var(--accent)
+    }
+
+    .log-line.warn .msg {
+      color: var(--warn)
+    }
+
+    .runs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    .run-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      gap: 12px;
+    }
+
+    .run-item:hover {
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.03);
+    }
+
+    .run-item-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .run-item-meta {
+      font-size: 11px;
+      color: var(--text2);
+      font-family: var(--mono);
+      margin-top: 2px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--text2);
+    }
+
+    .status-dot.running {
+      background: var(--accent);
+      animation: blink 1s ease-in-out infinite;
+    }
+
+    .status-dot.completed {
+      background: var(--accent3);
+    }
+
+    .status-dot.failed {
+      background: var(--danger);
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.3
+      }
+    }
+
+    .progress-wrap {
+      margin: 16px 0;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text2);
+      font-family: var(--mono);
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface2);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent2), var(--accent));
+      transition: width .5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+
+    @keyframes shimmer {
+      to {
+        transform: translateX(100%)
+      }
+    }
+
+    .empty {
+      text-align: center;
+      padding: 40px;
+      color: var(--text2);
+      font-size: 13px;
+      font-family: var(--mono);
+    }
+
+    .empty .icon {
+      font-size: 36px;
+      margin-bottom: 12px;
+      opacity: .4;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 1000;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 13px;
+      font-family: var(--mono);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all .3s ease;
+      pointer-events: none;
+      max-width: 320px;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .toast.success {
+      border-color: var(--accent3);
+      color: var(--accent3);
+    }
+
+    .toast.error {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .toast.info {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toast.warn {
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-top-color: #fff;
+      animation: spin .7s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg)
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ── HITL ─────────────────────────────────────────────────── */
+    .approval-panel {
+      border: 1px solid var(--warn);
+      border-radius: 16px;
+      padding: 20px;
+      background: rgba(245, 158, 11, 0.05);
+      display: none;
+      margin-bottom: 20px;
+      animation: fadeUp .4s ease both;
+    }
+
+    .approval-panel.show {
+      display: block;
+    }
+
+    .approval-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--warn);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .approval-phase {
+      font-size: 12px;
+      font-family: var(--mono);
+      color: var(--text2);
+      margin-bottom: 12px;
+    }
+
+    .approval-output {
+      background: #060810;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text);
+      line-height: 1.7;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-bottom: 14px;
+    }
+
+    .approval-feedback {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 10px 12px;
+      outline: none;
+      resize: vertical;
+      min-height: 70px;
+      margin-bottom: 12px;
+      transition: border-color .2s;
+    }
+
+    .approval-feedback:focus {
+      border-color: var(--warn);
+    }
+
+    .approval-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-approve {
+      flex: 1;
+      padding: 12px;
+      background: linear-gradient(135deg, #059669, #10b981);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+    }
+
+    .btn-approve:hover {
+      opacity: .9;
+      transform: translateY(-1px);
+    }
+
+    .btn-reject {
+      flex: 1;
+      padding: 12px;
+      background: linear-gradient(135deg, #dc2626, #ef4444);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s, transform .1s;
+    }
+
+    .btn-reject:hover {
+      opacity: .9;
+      transform: translateY(-1px);
+    }
+
+    /* ── Bottom panels ────────────────────────────────────────── */
+    .bottom-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    @media(max-width:900px) {
+      .bottom-grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    /* ── Memory ───────────────────────────────────────────────── */
+    .memory-item {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface2);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+
+    .memory-item:hover {
+      border-color: var(--accent);
+    }
+
+    .memory-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .memory-meta {
+      font-size: 11px;
+      color: var(--text2);
+      font-family: var(--mono);
+      margin-top: 3px;
+    }
+
+    .memory-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: var(--mono);
+      margin-right: 4px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .search-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-sm {
+      padding: 9px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text2);
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color .2s, color .2s;
+    }
+
+    .btn-sm:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ── Sandbox ──────────────────────────────────────────────── */
+    .sandbox-output {
+      background: #060810;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.7;
+      max-height: 250px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      color: var(--text);
+      margin-top: 12px;
+      display: none;
+    }
+
+    .test-result-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .test-result-row.passed {
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .test-result-row.failed {
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    .test-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .test-dot.passed {
+      background: var(--accent3);
+    }
+
+    .test-dot.failed {
+      background: var(--danger);
+    }
+
+    .sandbox-stats {
+      display: flex;
+      gap: 24px;
+      margin: 12px 0;
+    }
+
+    .sb-stat {
+      text-align: center;
+    }
+
+    .sb-stat-val {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .sb-stat-lbl {
+      font-size: 10px;
+      color: var(--text2);
+      margin-top: 2px;
+      font-family: var(--mono);
+    }
+
+    .btn-exec {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--accent2), var(--accent));
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity .2s;
+      margin-top: 8px;
+    }
+
+    .btn-exec:hover {
+      opacity: .85;
+    }
+
+    .btn-exec:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    /* ── LLM Panel ────────────────────────────────────────────── */
+    .llm-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .llm-row:last-child {
+      border-bottom: none;
+    }
+
+    .llm-agent-name {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    .llm-select {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 5px 8px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .llm-select:focus {
+      border-color: var(--accent);
+    }
+
+    .override-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid var(--warn);
+      color: var(--warn);
+      font-family: var(--mono);
+    }
+
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 0;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .cost-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--warn);
+    }
+
+    /* ── Mermaid Diagram Panel ────────────────────────────────── */
+    .diagram-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-top: 20px;
+    }
+
+    .diagram-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .diagram-tab {
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text2);
+      font-family: var(--mono);
+      font-size: 11px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .diagram-tab.active {
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.1);
+      color: var(--accent);
+    }
+
+    .diagram-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .diagram-wrap {
+      background: #060810;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      overflow-x: auto;
+      min-height: 140px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .diagram-wrap svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .diagram-placeholder {
+      color: var(--text2);
+      font-family: var(--mono);
+      font-size: 12px;
+      text-align: center;
+    }
+
+    /* ── Security badge ───────────────────────────────────────── */
+    .sec-badge {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 20px;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      font-family: var(--mono);
+      margin-left: 6px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+
+  <div class="container">
+
+    <!-- Header -->
+    <header>
+      <div class="header-inner">
+        <div class="logo">
+          <div class="logo-icon">🤖</div>
+          <div class="logo-text">
+            <h1>SDLC Agent System</h1>
+            <p>9 specialised AI agents · full pipeline automation</p>
+          </div>
+        </div>
+        <div class="stats-bar">
+          <div class="stat">
+            <div class="stat-val" id="stat-total">0</div>
+            <div class="stat-lbl">total runs</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="stat-done" style="color:var(--accent3)">0</div>
+            <div class="stat-lbl">completed</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="stat-avg" style="color:var(--warn)">—</div>
+            <div class="stat-lbl">avg time</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" id="stat-cost" style="color:var(--accent2)">$0</div>
+            <div class="stat-lbl">session cost</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- HITL Approval Panel -->
+    <div class="approval-panel" id="approval-panel">
+      <div class="approval-title">✋ Human Approval Required</div>
+      <div class="approval-phase" id="approval-phase-label">Phase: —</div>
+      <div class="approval-output" id="approval-output"></div>
+      <textarea class="approval-feedback" id="approval-feedback"
+        placeholder="Optional feedback before approving, or reason for rejection…"></textarea>
+      <div class="approval-btns">
+        <button class="btn-approve" onclick="submitApproval(true)">✅ Approve & Continue</button>
+        <button class="btn-reject" onclick="submitApproval(false)">❌ Reject & Stop</button>
+      </div>
+    </div>
+
+    <!-- Main layout -->
+    <div class="layout">
+
+      <!-- LEFT -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <div class="card">
+          <div class="card-title">New Pipeline Run</div>
+          <div class="form-group">
+            <label>PROJECT NAME</label>
+            <input type="text" id="project-name" placeholder="e.g. TaskFlow API" value="TaskFlow API" />
+          </div>
+          <div class="form-group">
+            <label>PROJECT BRIEF</label>
+            <textarea id="brief"
+              placeholder="Describe what you want to build…">Build a RESTful task management API with JWT auth, CRUD for projects/tasks, team assignment, status workflow (TODO→DONE), PostgreSQL + Redis, FastAPI backend.</textarea>
+          </div>
+          <button class="btn" id="run-btn" onclick="startRun()">
+            <span id="btn-text">🚀 &nbsp;Launch Pipeline</span>
+          </button>
+        </div>
+
+        <div class="card" id="pipeline-card" style="display:none;">
+          <div class="card-title">Pipeline Progress</div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span id="progress-label">Initialising…</span>
+              <span id="progress-pct">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+          <div class="pipeline" id="phases-list"></div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT -->
+      <div style="display:flex;flex-direction:column;gap:20px;">
+
+        <div class="card">
+          <div class="card-title">Agent Activity Log</div>
+          <div class="terminal" id="terminal">
+            <div class="log-line info">
+              <span class="ts">00:00:00</span>
+              <span class="src">[system]</span>
+              <span class="msg">SDLC Agent System ready — 9 agents · configure a project and launch.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Run History</div>
+          <div class="runs-list" id="runs-list">
+            <div class="empty">
+              <div class="icon">📭</div>No runs yet
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom panels -->
+    <div class="bottom-grid">
+
+      <!-- Memory -->
+      <div class="bottom-panel">
+        <div class="card-title">🧠 Project Memory</div>
+        <div class="search-row">
+          <input class="search-input" id="memory-search" placeholder="Semantic search…"
+            onkeydown="if(event.key==='Enter') searchMemories()" />
+          <button class="btn-sm" onclick="searchMemories()">Search</button>
+          <button class="btn-sm" onclick="loadMemories()">All</button>
+        </div>
+        <div id="memory-list">
+          <div class="empty">
+            <div class="icon">🧠</div>No memories yet
+          </div>
+        </div>
+      </div>
+
+      <!-- Sandbox -->
+      <div class="bottom-panel">
+        <div class="card-title">🧪 Live Code Execution</div>
+        <div id="sandbox-status-bar"
+          style="font-size:12px;font-family:var(--mono);color:var(--text2);margin-bottom:12px;">Checking sandbox…</div>
+        <div class="sandbox-stats" id="sandbox-stats" style="display:none;">
+          <div class="sb-stat">
+            <div class="sb-stat-val" id="sb-passed" style="color:var(--accent3)">0</div>
+            <div class="sb-stat-lbl">passed</div>
+          </div>
+          <div class="sb-stat">
+            <div class="sb-stat-val" id="sb-failed" style="color:var(--danger)">0</div>
+            <div class="sb-stat-lbl">failed</div>
+          </div>
+          <div class="sb-stat">
+            <div class="sb-stat-val" id="sb-total" style="color:var(--warn)">0</div>
+            <div class="sb-stat-lbl">total</div>
+          </div>
+        </div>
+        <div id="sandbox-test-list"></div>
+        <div class="sandbox-output" id="sandbox-output"></div>
+        <button class="btn-exec" id="sandbox-run-btn" onclick="runSandbox()" disabled>▶ Run Code in Sandbox</button>
+      </div>
+
+      <!-- LLM Routing (full width) -->
+      <div class="bottom-panel" style="grid-column:1/-1;">
+        <div class="card-title">🤖 Model Routing</div>
+        <div id="llm-routing-table">
+          <div class="empty">
+            <div class="icon">🤖</div>Loading routing…
+          </div>
+        </div>
+        <div class="cost-row">
+          <span style="color:var(--text2)">Session cost</span>
+          <div>
+            <span class="cost-val" id="llm-total-cost">$0.0000</span>
+            <span style="color:var(--text2);font-size:11px;margin-left:6px">USD</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;">
+          <button class="btn-sm" style="flex:1" onclick="resetLlmOverrides()">Reset All Defaults</button>
+          <button class="btn-sm" style="flex:1" onclick="loadLlmUsage()">Refresh Usage</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Mermaid Architecture Diagram (full width) -->
+    <div class="diagram-panel">
+      <div class="card-title">📐 Architecture Diagram</div>
+      <div class="diagram-tabs">
+        <button class="diagram-tab active" onclick="showDiagram('pipeline', event)">Pipeline Flow</button>
+        <button class="diagram-tab" onclick="showDiagram('agents', event)">Agent Graph</button>
+        <button class="diagram-tab" onclick="showDiagram('system', event)">System Design</button>
+      </div>
+      <div class="diagram-wrap" id="diagram-wrap">
+        <div class="diagram-placeholder">
+          <div style="font-size:32px;margin-bottom:12px;opacity:.3">📐</div>
+          Loading diagram…
+        </div>
+      </div>
+    </div>
+
+    <div style="height:60px;"></div>
+  </div><!-- /container -->
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = '';
+
+    // ── 9 Pipeline phases (Security Scan added at position 6) ─────────────────────
+    const PHASES = [
+      { name: 'Requirements Analysis', sub: 'Brief → structured requirements' },
+      { name: 'System Design', sub: 'Requirements → architecture' },
+      { name: 'Task Planning', sub: 'Design → sprint-ready tasks' },
+      { name: 'Code Generation', sub: 'Tasks → runnable source code' },
+      { name: 'Code Review', sub: 'Code → review & quality check' },
+      { name: 'Security Scan', sub: 'Code → OWASP + secrets + compliance' },
+      { name: 'Testing / QA', sub: 'Code → full test suite' },
+      { name: 'Deployment', sub: 'Tests → Docker + CI/CD' },
+      { name: 'Monitoring & Feedback', sub: 'Deployment → SLOs + alerts' },
+    ];
+
+    const PROVIDERS = {
+      anthropic: ['claude-sonnet-4-20250514', 'claude-haiku-4-5-20251001', 'claude-opus-4-20250514'],
+      openai: ['gpt-4o', 'gpt-4o-mini', 'gpt-4-turbo'],
+      gemini: ['gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-1.5-flash'],
+      ollama: ['llama3', 'mistral', 'codellama', 'deepseek-coder'],
+    };
+
+    let activeRunId = null;
+    let ws = null;
+    let completedPhases = 0;
+    let pendingApproval = null;
+    let currentDiagram = 'pipeline';
+
+    // ── Mermaid init ──────────────────────────────────────────────────────────────
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'dark',
+      themeVariables: {
+        primaryColor: '#1e2d4a',
+        primaryTextColor: '#e2e8f0',
+        primaryBorderColor: '#00e5ff',
+        lineColor: '#00e5ff',
+        secondaryColor: '#141b2d',
+        tertiaryColor: '#0e1420',
+        background: '#080b12',
+        mainBkg: '#0e1420',
+        nodeBorder: '#00e5ff',
+        clusterBkg: '#141b2d',
+        titleColor: '#e2e8f0',
+        edgeLabelBackground: '#141b2d',
+        fontFamily: 'JetBrains Mono',
+      },
+    });
+
+    const DIAGRAMS = {
+      pipeline: `flowchart TD
+    A([🚀 Project Brief]) --> B[Requirements\\nAnalysis]
+    B -->|sdlc.requirements| C[System\\nDesign]
+    C -->|sdlc.design| D[Task\\nPlanning]
+    D -->|sdlc.tasks| E[Code\\nGeneration]
+    E -->|sdlc.code| F[Code\\nReview]
+    F -->|score low?| E
+    F -->|sdlc.review| G[Security\\nScan]
+    G -->|critical?| E
+    G -->|sdlc.security| H[Testing / QA]
+    H -->|failures?| E
+    H -->|sdlc.tests| I[Deployment]
+    I -->|sdlc.deployment| J[Monitoring &\\nFeedback]
+    J --> K([✅ Complete])
+    B:::checkpoint
+    C:::checkpoint
+    F:::checkpoint
+    classDef checkpoint fill:#1e2d4a,stroke:#f59e0b,color:#f59e0b
+    classDef default fill:#0e1420,stroke:#1e2d4a,color:#e2e8f0`,
+
+      agents: `graph LR
+    BUS((Message\\nBus))
+    RA[Requirements\\nAgent] -->|requirements| BUS
+    BUS --> SDA[System Design\\nAgent]
+    SDA -->|design| BUS
+    BUS --> TPA[Task Planning\\nAgent]
+    TPA -->|tasks| BUS
+    BUS --> CGA[Code Generation\\nAgent]
+    CGA -->|code| BUS
+    BUS --> CRA[Code Review\\nAgent]
+    CRA -->|review| BUS
+    BUS --> SEA[Security\\nAgent]
+    SEA -->|security| BUS
+    BUS --> TA[Testing\\nAgent]
+    TA -->|tests| BUS
+    BUS --> DA[Deployment\\nAgent]
+    DA -->|deployment| BUS
+    BUS --> MA[Monitoring\\nAgent]
+    ORCH[Orchestrator] -.->|controls| BUS
+    BUS -->|brief| RA
+    classDef agent fill:#0e1420,stroke:#00e5ff,color:#00e5ff
+    classDef bus   fill:#141b2d,stroke:#7c3aed,color:#7c3aed
+    classDef orch  fill:#141b2d,stroke:#10b981,color:#10b981
+    class RA,SDA,TPA,CGA,CRA,SEA,TA,DA,MA agent
+    class BUS bus
+    class ORCH orch`,
+
+      system: `graph TB
+    subgraph Frontend
+      UI[Animated Dashboard]
+    end
+    subgraph API
+      FA[FastAPI :8000]
+      WS[WebSocket]
+    end
+    subgraph Core
+      ORCH[Orchestrator]
+      BUS[Message Bus]
+      MEM[Memory Manager]
+      LLM[LLM Router]
+      SB[Sandbox]
+    end
+    subgraph Agents
+      A1[Requirements] & A2[Design] & A3[Planning]
+      A4[CodeGen] & A5[Review] & A6[Security]
+      A7[Testing] & A8[Deploy] & A9[Monitor]
+    end
+    subgraph Storage
+      PG[(PostgreSQL\\n+ pgvector)]
+      RD[(Redis)]
+    end
+    subgraph LLM Providers
+      AN[Anthropic] & OA[OpenAI] & GM[Gemini]
+    end
+    UI --> FA
+    FA --> ORCH & WS
+    ORCH --> BUS
+    BUS --> A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9
+    A1 & A2 & A3 & A4 & A5 & A6 & A7 & A8 & A9 --> LLM
+    LLM --> AN & OA & GM
+    A7 --> SB
+    ORCH --> MEM
+    MEM --> PG
+    FA --> PG & RD`,
+    };
+
+    async function showDiagram(type, e) {
+      currentDiagram = type;
+      document.querySelectorAll('.diagram-tab').forEach(t => t.classList.remove('active'));
+      if (e && e.target) e.target.classList.add('active');
+      await renderDiagram(type);
+    }
+
+    async function renderDiagram(type) {
+      const wrap = document.getElementById('diagram-wrap');
+      wrap.innerHTML = '<div class="diagram-placeholder">⏳ Rendering…</div>';
+      try {
+        const id = `mermaid_${Date.now()}`;
+        const { svg } = await mermaid.render(id, DIAGRAMS[type] || DIAGRAMS.pipeline);
+        wrap.innerHTML = svg;
+      } catch (err) {
+        wrap.innerHTML = `<div class="diagram-placeholder">⚠️ ${err.message}</div>`;
+      }
+    }
+
+    // ── Phase render ──────────────────────────────────────────────────────────────
+    function renderPhases(statuses = {}, retries = {}) {
+      const el = document.getElementById('phases-list');
+      el.innerHTML = PHASES.map((p, i) => {
+        const st = statuses[p.name] || 'pending';
+        const retryCount = retries[p.name] || 0;
+
+        const icon =
+          st === 'completed' || st === 'approved' ? '✓' :
+            st === 'running' ? '<span class="spinner"></span>' :
+              st === 'failed' || st === 'rejected' ? '✕' :
+                st === 'awaiting_approval' ? '✋' :
+                  String(i + 1).padStart(2, '0');
+
+        const badge =
+          st === 'running' ? 'running…' :
+            st === 'completed' ? 'done' :
+              st === 'approved' ? 'approved' :
+                st === 'awaiting_approval' ? '⏸ review' :
+                  st === 'failed' ? 'failed' :
+                    st === 'rejected' ? 'rejected' : 'pending';
+
+        const retryBadge = retryCount > 0
+          ? `<span style="font-size:10px;color:var(--warn);font-family:var(--mono);margin-left:6px">🔄 retry #${retryCount}</span>`
+          : '';
+
+        // Special security badge icon
+        const secIcon = p.name === 'Security Scan'
+          ? `<span class="sec-badge">🔐 OWASP</span>`
+          : '';
+
+        return `<div class="phase ${st}">
+      <div class="phase-num">${icon}</div>
+      <div class="phase-info">
+        <div class="phase-name">${p.name}${secIcon}${retryBadge}</div>
+        <div class="phase-sub">${p.sub}</div>
+      </div>
+      <div class="phase-badge">${badge}</div>
+    </div>`;
+      }).join('');
+    }
+
+    // ── Terminal ──────────────────────────────────────────────────────────────────
+    function addLog(msg, type = 'default', sender = 'agent') {
+      const t = document.getElementById('terminal');
+      const now = new Date();
+      const ts = [now.getHours(), now.getMinutes(), now.getSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+      const div = document.createElement('div');
+      div.className = `log-line ${type}`;
+      div.innerHTML = `<span class="ts">${ts}</span><span class="src">[${sender}]</span><span class="msg">${msg}</span>`;
+      t.appendChild(div);
+      t.scrollTop = t.scrollHeight;
+      while (t.children.length > 200) t.removeChild(t.firstChild);
+    }
+
+    // ── Toast ─────────────────────────────────────────────────────────────────────
+    function toast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = `toast ${type} show`;
+      setTimeout(() => el.classList.remove('show'), 3500);
+    }
+
+    // ── Progress (9 phases total) ─────────────────────────────────────────────────
+    function updateProgress(done, total = 9) {
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('progress-pct').textContent = pct + '%';
+      document.getElementById('progress-label').textContent =
+        done === total ? '🎉 All phases complete!' : `Phase ${done + 1} of ${total}…`;
+    }
+
+    // ── WebSocket ─────────────────────────────────────────────────────────────────
+    function connectWS(runId) {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      const host = API || location.host;
+      ws = new WebSocket(`${proto}://${host.replace(/^https?:\/\//, '')}/api/ws/${runId}`);
+      ws.onmessage = e => handleWsEvent(JSON.parse(e.data));
+      ws.onerror = () => addLog('WebSocket error', 'error', 'ws');
+      ws.onclose = () => addLog('Connection closed', 'default', 'ws');
+      const ping = setInterval(() => {
+        if (ws.readyState === WebSocket.OPEN) ws.send('ping');
+        else clearInterval(ping);
+      }, 20000);
+    }
+
+    function handleWsEvent(evt) {
+      const { type, data } = evt;
+
+      if (type === 'agent_message') {
+        const { topic, sender } = data;
+        const isResult = topic && !topic.includes('brief');
+        addLog(`→ ${topic}`, isResult ? 'success' : 'info', sender || 'bus');
+
+        // Updated phase map with Security Scan at index 5
+        const phaseMap = {
+          'sdlc.requirements': 0,
+          'sdlc.design': 1,
+          'sdlc.tasks': 2,
+          'sdlc.code': 3,
+          'sdlc.review': 4,
+          'sdlc.security': 5,
+          'sdlc.tests': 6,
+          'sdlc.deployment': 7,
+          'sdlc.monitoring': 8,
+        };
+        if (topic in phaseMap) {
+          completedPhases = phaseMap[topic] + 1;
+          updateProgress(completedPhases);
+          refreshRunDetail(evt.run_id);
+        }
+      }
+
+      if (type === 'awaiting_approval') {
+        showApprovalPanel(evt.run_id, data.phase_name, data.raw_output);
+        refreshRunDetail(evt.run_id);
+      }
+
+      if (type === 'approved') {
+        addLog(`▶ Continuing after ${data.phase_name}`, 'success', 'orchestrator');
+        refreshRunDetail(evt.run_id);
+      }
+
+      if (type === 'rejected') {
+        addLog(`⛔ Rejected at ${data.phase_name}: ${data.feedback}`, 'error', 'orchestrator');
+        resetRunBtn();
+        refreshRunDetail(evt.run_id);
+      }
+
+      if (type === 'self_correction') {
+        addLog(
+          `🔄 Self-correction: retrying ${data.retry_phase} (attempt ${data.attempt}/${data.max})`,
+          'warn', 'orchestrator'
+        );
+        toast(`🔄 Auto-fixing: ${data.reason}`, 'warn');
+        refreshRunDetail(evt.run_id);
+      }
+
+      if (type === 'sandbox_result') {
+        renderSandboxResult(data);
+        toast(
+          data.success ? '✅ Sandbox: Tests passed!' : '❌ Sandbox: Tests failed',
+          data.success ? 'success' : 'error'
+        );
+        addLog(`🧪 ${data.summary}`, data.success ? 'success' : 'error', 'sandbox');
+      }
+
+      if (type === 'done') {
+        addLog(`✓ Pipeline complete in ${data.elapsed_secs}s`, 'success', 'orchestrator');
+        toast(`✅ Pipeline complete! (${data.elapsed_secs}s)`, 'success');
+        resetRunBtn();
+        hideApprovalPanel();
+        loadStats();
+        loadRuns();
+        loadLlmUsage();
+        loadMemories();
+        ws && ws.close();
+      }
+
+      if (type === 'error') {
+        addLog(`✕ Error: ${data.error}`, 'error', 'orchestrator');
+        toast(`❌ Pipeline failed`, 'error');
+        resetRunBtn();
+        hideApprovalPanel();
+      }
+    }
+
+    function resetRunBtn() {
+      document.getElementById('run-btn').disabled = false;
+      document.getElementById('btn-text').innerHTML = '🚀 &nbsp;Launch Pipeline';
+    }
+
+    // ── API calls ─────────────────────────────────────────────────────────────────
+    async function startRun() {
+      const name = document.getElementById('project-name').value.trim();
+      const brief = document.getElementById('brief').value.trim();
+      if (!name || !brief) { toast('Fill in project name and brief', 'error'); return; }
+
+      const btn = document.getElementById('run-btn');
+      btn.disabled = true;
+      document.getElementById('btn-text').innerHTML = '<span class="spinner"></span> &nbsp;Launching…';
+
+      try {
+        const res = await fetch(`${API}/api/runs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ project_name: name, brief }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const run = await res.json();
+        activeRunId = run.id;
+        completedPhases = 0;
+
+        document.getElementById('pipeline-card').style.display = 'block';
+        document.getElementById('btn-text').innerHTML = '<span class="spinner"></span> &nbsp;Running…';
+        renderPhases({});
+        updateProgress(0);
+        addLog(`Pipeline started — run ID: ${run.id.slice(0, 8)}`, 'info', 'orchestrator');
+        toast('Pipeline launched!', 'info');
+        document.getElementById('sandbox-run-btn').disabled = false;
+
+        connectWS(run.id);
+        loadRuns();
+      } catch (err) {
+        toast(`Error: ${err.message}`, 'error');
+        resetRunBtn();
+      }
+    }
+
+    async function refreshRunDetail(runId) {
+      try {
+        const res = await fetch(`${API}/api/runs/${runId}`);
+        if (!res.ok) return;
+        const run = await res.json();
+        const statuses = {}, retryCounts = {};
+        (run.phases || []).forEach(p => {
+          statuses[p.phase_name] = p.status;
+          retryCounts[p.phase_name] = p.retry_count || 0;
+        });
+        renderPhases(statuses, retryCounts);
+        loadRuns();
+      } catch { }
+    }
+
+    async function loadRuns() {
+      try {
+        const res = await fetch(`${API}/api/runs?limit=10`);
+        if (!res.ok) return;
+        const runs = await res.json();
+        const el = document.getElementById('runs-list');
+        if (!runs.length) {
+          el.innerHTML = '<div class="empty"><div class="icon">📭</div>No runs yet</div>';
+          return;
+        }
+        el.innerHTML = runs.map(r => {
+          const ago = timeSince(r.created_at);
+          const dur = r.elapsed_secs ? `${r.elapsed_secs}s` : '—';
+          return `<div class="run-item" onclick="viewRun('${r.id}')">
+        <div class="status-dot ${r.status}"></div>
+        <div style="flex:1;min-width:0;">
+          <div class="run-item-name">${r.project_name}</div>
+          <div class="run-item-meta">${ago} · ${dur} · ${r.phase_count}/9 phases</div>
+        </div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--text2)">${r.status}</div>
+      </div>`;
+        }).join('');
+      } catch { }
+    }
+
+    async function loadStats() {
+      try {
+        const res = await fetch(`${API}/api/stats`);
+        if (!res.ok) return;
+        const s = await res.json();
+        document.getElementById('stat-total').textContent = s.total_runs;
+        document.getElementById('stat-done').textContent = s.completed_runs;
+        document.getElementById('stat-avg').textContent = s.avg_elapsed_secs ? `${s.avg_elapsed_secs}s` : '—';
+      } catch { }
+    }
+
+    async function viewRun(id) {
+      try {
+        const res = await fetch(`${API}/api/runs/${id}`);
+        if (!res.ok) return;
+        const run = await res.json();
+        const statuses = {}, retryCounts = {};
+        (run.phases || []).forEach(p => {
+          statuses[p.phase_name] = p.status;
+          retryCounts[p.phase_name] = p.retry_count || 0;
+        });
+        activeRunId = id;
+        document.getElementById('pipeline-card').style.display = 'block';
+        renderPhases(statuses, retryCounts);
+        const done = (run.phases || []).filter(p => ['completed', 'approved'].includes(p.status)).length;
+        updateProgress(done);
+        addLog(`Viewing run: ${run.project_name} (${run.status})`, 'info', 'system');
+        document.getElementById('sandbox-run-btn').disabled = false;
+      } catch { }
+    }
+
+    // ── HITL ─────────────────────────────────────────────────────────────────────
+    function showApprovalPanel(runId, phaseName, rawOutput) {
+      pendingApproval = { run_id: runId, phase_name: phaseName };
+      document.getElementById('approval-phase-label').textContent = `Phase: ${phaseName}`;
+      document.getElementById('approval-output').textContent = rawOutput || '(no output)';
+      document.getElementById('approval-feedback').value = '';
+      document.getElementById('approval-panel').classList.add('show');
+      document.getElementById('approval-panel').scrollIntoView({ behavior: 'smooth' });
+      addLog(`✋ Awaiting approval: ${phaseName}`, 'warn', 'orchestrator');
+      toast(`⏸️ Pipeline paused — review ${phaseName}`, 'warn');
+    }
+
+    function hideApprovalPanel() {
+      document.getElementById('approval-panel').classList.remove('show');
+      pendingApproval = null;
+    }
+
+    async function submitApproval(approved) {
+      if (!pendingApproval) return;
+      const { run_id, phase_name } = pendingApproval;
+      const feedback = document.getElementById('approval-feedback').value.trim();
+      if (!approved && !feedback) { toast('Please provide rejection feedback', 'error'); return; }
+
+      const endpoint = approved
+        ? `/api/runs/${run_id}/approve/${encodeURIComponent(phase_name)}`
+        : `/api/runs/${run_id}/reject/${encodeURIComponent(phase_name)}`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ feedback: feedback || null }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        hideApprovalPanel();
+        if (approved) {
+          addLog(`✅ Approved: ${phase_name}`, 'success', 'user');
+          toast(`✅ Approved! Pipeline continuing…`, 'success');
+        } else {
+          addLog(`❌ Rejected: ${phase_name} — ${feedback}`, 'error', 'user');
+          toast(`❌ Pipeline stopped at ${phase_name}`, 'error');
+        }
+      } catch (err) {
+        toast(`Error: ${err.message}`, 'error');
+      }
+    }
+
+    // ── Memory ────────────────────────────────────────────────────────────────────
+    async function loadMemories(projectName = '') {
+      try {
+        const url = projectName
+          ? `${API}/api/memories?project_name=${encodeURIComponent(projectName)}&limit=20`
+          : `${API}/api/memories?limit=20`;
+        const res = await fetch(url);
+        if (!res.ok) return;
+        renderMemories((await res.json()).map(m => ({ memory: m, similarity: null })));
+      } catch { }
+    }
+
+    async function searchMemories() {
+      const query = document.getElementById('memory-search').value.trim();
+      if (!query) { loadMemories(); return; }
+      try {
+        const res = await fetch(`${API}/api/memories/search`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, top_k: 10 }),
+        });
+        if (!res.ok) return;
+        renderMemories(await res.json());
+      } catch { }
+    }
+
+    function renderMemories(results) {
+      const el = document.getElementById('memory-list');
+      if (!results.length) {
+        el.innerHTML = '<div class="empty"><div class="icon">🔍</div>No memories found</div>';
+        return;
+      }
+      el.innerHTML = results.map(r => {
+        const m = r.memory || r;
+        const sim = r.similarity ? `${Math.round(r.similarity * 100)}% match` : '';
+        const tags = (m.tags || []).slice(0, 3).map(t => `<span class="memory-badge">${t}</span>`).join('');
+        return `<div class="memory-item">
+      <div class="memory-title">${m.title || 'Untitled'}</div>
+      <div class="memory-meta">
+        ${m.memory_type || ''} · ${m.project_name || ''} · used ${m.use_count || 0}x
+        ${sim ? ` · <span style="color:var(--accent3)">${sim}</span>` : ''}
+      </div>
+      ${tags ? `<div style="margin-top:6px">${tags}</div>` : ''}
+    </div>`;
+      }).join('');
+    }
+
+    // ── Sandbox ───────────────────────────────────────────────────────────────────
+    async function checkSandboxStatus() {
+      try {
+        const res = await fetch(`${API}/api/sandbox/status`);
+        if (!res.ok) return;
+        const s = await res.json();
+        document.getElementById('sandbox-status-bar').innerHTML = s.docker_available
+          ? `🐳 Docker sandbox ready <span style="color:var(--accent3)">●</span>`
+          : `⚡ Subprocess mode <span style="color:var(--warn)">●</span>`;
+      } catch {
+        document.getElementById('sandbox-status-bar').textContent = '❌ Sandbox unavailable';
+      }
+    }
+
+    async function runSandbox() {
+      if (!activeRunId) { toast('Launch a pipeline first', 'error'); return; }
+      const btn = document.getElementById('sandbox-run-btn');
+      btn.disabled = true; btn.textContent = '⏳ Executing…';
+      addLog('🧪 Running code in sandbox…', 'info', 'sandbox');
+      try {
+        const res = await fetch(`${API}/api/runs/${activeRunId}/execute`, { method: 'POST' });
+        if (!res.ok) throw new Error(await res.text());
+        renderSandboxResult(await res.json());
+        toast('Sandbox execution complete', 'success');
+      } catch (err) {
+        toast(`Sandbox error: ${err.message}`, 'error');
+        addLog(`❌ ${err.message}`, 'error', 'sandbox');
+      } finally {
+        btn.disabled = false; btn.textContent = '▶ Run Code in Sandbox';
+      }
+    }
+
+    function renderSandboxResult(result) {
+      document.getElementById('sandbox-stats').style.display = 'flex';
+      document.getElementById('sb-passed').textContent = result.passed || 0;
+      document.getElementById('sb-failed').textContent = result.failed || 0;
+      document.getElementById('sb-total').textContent = result.total || 0;
+      const tests = result.test_results || [];
+      document.getElementById('sandbox-test-list').innerHTML = tests.map(t => `
+    <div class="test-result-row ${t.status}">
+      <div class="test-dot ${t.status}"></div>
+      <span style="flex:1">${t.name}</span>
+      <span style="color:var(--text2)">${(t.duration || 0).toFixed(2)}s</span>
+    </div>`).join('');
+      if (result.stdout) {
+        const out = document.getElementById('sandbox-output');
+        out.style.display = 'block';
+        out.textContent = result.stdout;
+      }
+      addLog(`🧪 ${result.summary}`, result.success ? 'success' : 'error', 'sandbox');
+    }
+
+    // ── LLM Router ────────────────────────────────────────────────────────────────
+    async function loadLlmRouting() {
+      try {
+        const res = await fetch(`${API}/api/llm/routing`);
+        if (!res.ok) return;
+        renderRoutingTable(await res.json());
+      } catch { }
+    }
+
+    async function loadLlmUsage() {
+      try {
+        const res = await fetch(`${API}/api/llm/usage`);
+        if (!res.ok) return;
+        const usage = await res.json();
+        const cost = usage.total_cost_usd || 0;
+        document.getElementById('llm-total-cost').textContent = `$${cost.toFixed(4)}`;
+        document.getElementById('stat-cost').textContent = `$${cost.toFixed(2)}`;
+      } catch { }
+    }
+
+    function renderRoutingTable(table) {
+      const el = document.getElementById('llm-routing-table');
+      const agents = Object.keys(table);
+      if (!agents.length) { el.innerHTML = '<div class="empty">No routing data</div>'; return; }
+      el.innerHTML = agents.map(agent => {
+        const entry = table[agent];
+        const primary = entry.primary || {};
+        const isOverridden = entry.overridden;
+        const providerOpts = Object.keys(PROVIDERS).map(p =>
+          `<option value="${p}" ${primary.provider === p ? 'selected' : ''}>${p}</option>`
+        ).join('');
+        const models = PROVIDERS[primary.provider] || [];
+        const modelOpts = models.map(m =>
+          `<option value="${m}" ${primary.model === m ? 'selected' : ''}>${m}</option>`
+        ).join('');
+        return `<div class="llm-row">
+      <div class="llm-agent-name">
+        ${agent.replace('Agent', '')}
+        ${isOverridden ? '<span class="override-badge">override</span>' : ''}
+      </div>
+      <select class="llm-select" id="provider-${agent}" onchange="onProviderChange('${agent}')">${providerOpts}</select>
+      <select class="llm-select" id="model-${agent}">${modelOpts}</select>
+      <button class="btn-sm" onclick="applyOverride('${agent}')">Set</button>
+    </div>`;
+      }).join('');
+    }
+
+    function onProviderChange(agentName) {
+      const provider = document.getElementById(`provider-${agentName}`).value;
+      const modelSel = document.getElementById(`model-${agentName}`);
+      modelSel.innerHTML = (PROVIDERS[provider] || []).map(m => `<option value="${m}">${m}</option>`).join('');
+    }
+
+    async function applyOverride(agentName) {
+      const provider = document.getElementById(`provider-${agentName}`).value;
+      const model = document.getElementById(`model-${agentName}`).value;
+      try {
+        const res = await fetch(`${API}/api/llm/override`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ agent_name: agentName, provider, model }),
+        });
+        if (!res.ok) throw new Error(await res.text());
+        toast(`✅ ${agentName.replace('Agent', '')} → ${provider}/${model}`, 'success');
+        loadLlmRouting();
+      } catch (err) { toast(`Error: ${err.message}`, 'error'); }
+    }
+
+    async function resetLlmOverrides() {
+      try {
+        await fetch(`${API}/api/llm/overrides`, { method: 'DELETE' });
+        toast('✅ All overrides cleared', 'success');
+        loadLlmRouting(); loadLlmUsage();
+      } catch (err) { toast(`Error: ${err.message}`, 'error'); }
+    }
+
+    // ── Helpers ───────────────────────────────────────────────────────────────────
+    function timeSince(iso) {
+      const sec = Math.floor((Date.now() - new Date(iso)) / 1000);
+      if (sec < 60) return `${sec}s ago`;
+      if (sec < 3600) return `${Math.floor(sec / 60)}m ago`;
+      return `${Math.floor(sec / 3600)}h ago`;
+    }
+
+    // ── Init ──────────────────────────────────────────────────────────────────────
+    loadStats();
+    loadRuns();
+    loadMemories();
+    loadLlmRouting();
+    loadLlmUsage();
+    checkSandboxStatus();
+
+    // Render default diagram after page loads
+    window.addEventListener('load', () => {
+      setTimeout(() => renderDiagram('pipeline'), 600);
+    });
+
+    setInterval(loadStats, 30000);
+    setInterval(loadRuns, 15000);
+    setInterval(loadMemories, 60000);
+    setInterval(loadLlmUsage, 15000);
+  </script>
+</body>
+
+</html>
